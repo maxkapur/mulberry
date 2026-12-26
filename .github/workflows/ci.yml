@@ -23,6 +23,8 @@ jobs:
         with:
           persist-credentials: true
 
+      - run: npm install typescript
+
       - run: ./build.sh
 
       - name: Upload static files as artifact
