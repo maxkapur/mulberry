@@ -4,12 +4,6 @@ function isSortedAsc(arr) {
   return arr.every((v, i, a) => !i || a[i - 1] <= v);
 }
 
-function sum(arr) {
-  return arr.reduce(function (total, x) {
-    return total + x;
-  }, 0.0);
-}
-
 // Holds the name, admissions probability, and utility associated with a college
 class College {
   name: string;
