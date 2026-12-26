@@ -1,300 +1,352 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mulberry College Application Strategist</title>
-    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="main.css" />
 
     <!-- Mulberry JS -->
-    <script src="script.js" defer></script>
+    <script type="module" src="mulberry.js"></script>
 
     <!-- KaTeX -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/katex.min.css" integrity="sha384-WcoG4HRXMzYzfCgiyfrySxx90XSl2rxY5mnVY5TwtWE6KLrArNKn0T/mOgNL0Mmi" crossorigin="anonymous">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/katex.min.js" integrity="sha384-J+9dG2KMoiR9hqcFao0IBLwxt6zpcyN68IgwzsCSkbreXUjmNVRhPFTssqdSGjwQ" crossorigin="anonymous"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/contrib/auto-render.min.js" integrity="sha384-hCXGrW6PitJEwbkoStFjeJxv+fSOOQKOPbJxSfM6G5sWZjAyWhXiTIIAmQqnlLlh" crossorigin="anonymous"
-        onload="renderMathInElement(document.body);"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/katex.min.css"
+      integrity="sha384-WcoG4HRXMzYzfCgiyfrySxx90XSl2rxY5mnVY5TwtWE6KLrArNKn0T/mOgNL0Mmi"
+      crossorigin="anonymous"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/katex.min.js"
+      integrity="sha384-J+9dG2KMoiR9hqcFao0IBLwxt6zpcyN68IgwzsCSkbreXUjmNVRhPFTssqdSGjwQ"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/contrib/auto-render.min.js"
+      integrity="sha384-hCXGrW6PitJEwbkoStFjeJxv+fSOOQKOPbJxSfM6G5sWZjAyWhXiTIIAmQqnlLlh"
+      crossorigin="anonymous"
+      onload="renderMathInElement(document.body)"
+    ></script>
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            renderMathInElement(document.body, {
-                // customised options
-                // • auto-render specific keys, e.g.:
-                delimiters: [
-                    { left: '$$', right: '$$', display: true },
-                    { left: '$', right: '$', display: false },
-                    { left: '\\(', right: '\\)', display: false },
-                    { left: '\\[', right: '\\]', display: true }
-                ],
-                // • rendering keys, e.g.:
-                throwOnError: false
-            });
+      document.addEventListener("DOMContentLoaded", function () {
+        renderMathInElement(document.body, {
+          // customised options
+          // • auto-render specific keys, e.g.:
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false },
+            { left: "\\(", right: "\\)", display: false },
+            { left: "\\[", right: "\\]", display: true },
+          ],
+          // • rendering keys, e.g.:
+          throwOnError: false,
         });
+      });
     </script>
 
-    <link rel="apple-touch-icon" sizes="180x180" href="resources/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="resources/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="resources/favicon-16x16.png">
-    <link rel="manifest" href="resources/site.webmanifest">
-    <link rel="mask-icon" href="resources/safari-pinned-tab.svg" color="#5bbad5">
-    <link rel="shortcut icon" href="resources/favicon.ico">
-    <meta name="msapplication-TileColor" content="#da532c">
-    <meta name="msapplication-config" content="resources/browserconfig.xml">
-    <meta name="theme-color" content="#71b6a1">
-</head>
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="resources/apple-touch-icon.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="resources/favicon-32x32.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="resources/favicon-16x16.png"
+    />
+    <link rel="manifest" href="resources/site.webmanifest" />
+    <link
+      rel="mask-icon"
+      href="resources/safari-pinned-tab.svg"
+      color="#5bbad5"
+    />
+    <link rel="shortcut icon" href="resources/favicon.ico" />
+    <meta name="msapplication-TileColor" content="#da532c" />
+    <meta name="msapplication-config" content="resources/browserconfig.xml" />
+    <meta name="theme-color" content="#71b6a1" />
+  </head>
 
-<body onload="mulberry.initialize()">
+  <body onload="mulberry.initialize()">
     <div class="container">
-        <header>
-            <h1>Mulberry</h1>
-            <p>A college application strategist.</p>
-        </header>
+      <header>
+        <h1>Mulberry</h1>
+        <p>A college application strategist.</p>
+      </header>
 
-        <noscript>
-            <p>
-                Your browser has JavaScript disabled. The Mulberry applet will not work properly,
-                but you can still read about how it works.
-            </p>
-        </noscript>
+      <noscript>
+        <p>
+          Your browser has JavaScript disabled. The Mulberry applet will not
+          work properly, but you can still read about how it works.
+        </p>
+      </noscript>
 
-        <div class="logo-wrapper">
-            <img width="300" height="300" src="resources/logo-big.png"
-                alt="The Mulberry logo: a magenta berry and a green leaf">
+      <div class="logo-wrapper">
+        <img
+          width="300"
+          height="300"
+          src="resources/logo-big.png"
+          alt="The Mulberry logo: a magenta berry and a green leaf"
+        />
+      </div>
+
+      <!-- <h2>Introduction</h2> -->
+
+      <p>
+        Applying to college is kinda hard. You have to figure out which schools
+        you like, as well as which schools you actually have a good chance of
+        getting into. That’s the <strong>informational problem.</strong>
+      </p>
+
+      <p>
+        Once you have this information, it’s tough to decide how to allocate
+        your limited applications across desirable, competitive “reach schools”
+        and less attractive “safety schools” where admissions is a safer bet.
+        That’s the <strong>strategic problem.</strong>
+      </p>
+
+      <p>
+        There are boatloads of “chance me!” websites that can help you with the
+        informational problem. But when it comes to the strategic problem,
+        research shows that people often resort to folk wisdom, risk-averse
+        heuristics, and gut feelings.
+        <strong
+          >Mulberry treats the strategic problem as a math problem.</strong
+        >
+        It complements those introspective techniques with dispassionate,
+        numbers-driven advice.
+      </p>
+
+      <p>
+        <strong>Mulberry is an algorithm.</strong> You input estimates of your
+        admissions chances at each school and the amount of utility you
+        associate with going there, and Mulberry sorts the schools in the order
+        you should apply to them to maximize your expected utility.
+        <a href="#what-is-utility">(“Utility”?)</a>
+      </p>
+
+      <p>We’ve randomly generated a few colleges to get you started.</p>
+
+      <div class="interface-container">
+        <table class="school-input-table">
+          <thead>
+            <tr>
+              <th>
+                <label for="name-input">🏛️ School name</label>
+              </th>
+              <th class="double">
+                <label for="f-input">🎲 Admissions probability</label>
+              </th>
+              <th class="double">
+                <label for="t-input">💰 Utility value</label>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="school-input-table-body"></tbody>
+        </table>
+
+        <div class="button-row">
+          <button id="add-school-button" onclick="mulberry.addCollegeEntry()">
+            ➕ Add a school
+          </button>
+          <button
+            id="remove-school-button"
+            onclick="mulberry.removeCollegeEntry()"
+          >
+            ➖ Remove a school
+          </button>
         </div>
 
-        <!-- <h2>Introduction</h2> -->
+        <div class="button-row">
+          <button
+            id="calculate-button"
+            type="submit"
+            onclick="mulberry.calculate()"
+          >
+            🪄 Calculate application order
+          </button>
+        </div>
+      </div>
 
-        <p>
-            Applying to college is kinda hard. You have to figure out which schools you like,
-            as well as which schools you actually have a good chance of
-            getting into. That’s the <strong>informational problem.</strong>
-        </p>
-
-        <p>
-            Once you have this information, it’s tough to decide how to allocate
-            your limited applications across desirable, competitive “reach schools”
-            and less attractive “safety schools” where admissions is a safer bet.
-            That’s the <strong>strategic problem.</strong>
-        </p>
-
-        <p>
-            There are boatloads of “chance me!” websites that can help you with
-            the informational problem. But when it comes to the strategic problem,
-            research shows that people often resort to folk wisdom,
-            risk-averse heuristics, and gut feelings.
-            <strong>Mulberry treats the strategic problem as a math problem.</strong> It
-            complements those introspective techniques with dispassionate, numbers-driven advice.
-        </p>
-
-        <p>
-            <strong>Mulberry is an algorithm.</strong> You input estimates of your admissions
-            chances at each school and the amount of utility you associate with going there,
-            and Mulberry sorts the schools in the order you should apply
-            to them to maximize your expected utility. <a href="#what-is-utility">(“Utility”?)</a>
-        </p>
-
-        <p>
-            We’ve randomly generated a few colleges to get you started.
-        </p>
-
-        <div class="interface-container">
-            <table class="school-input-table">
-                <thead>
-                    <tr>
-                        <th>
-                            <label for="name-input">🏛️ School name</label>
-                        </th>
-                        <th class="double">
-                            <label for="f-input">🎲 Admissions probability</label>
-                        </th>
-                        <th class="double">
-                            <label for="t-input">💰 Utility value</label>
-                        </th>
-                    </tr>
-                </thead>
-                <tbody id="school-input-table-body">
-
-                </tbody>
-            </table>
-
-            <div class="button-row">
-                <button id="add-school-button" onclick="mulberry.addCollegeEntry()">➕ Add a school</button>
-                <button id="remove-school-button" onclick="mulberry.removeCollegeEntry()">➖ Remove a school</button>
+      <h2>Results</h2>
+      <div id="results-placeholder-text">
+        <p>… will appear here.</p>
+      </div>
+      <div id="results-wrapper" style="display: none">
+        <p>Your optimal application order:</p>
+        <ol id="results-list" start="0">
+          <li id="results-header-row">
+            <div>
+              <label for="name-result">School</label>
+              <label for="v-result">Utility</label>
             </div>
-
-            <div class="button-row">
-                <button id="calculate-button" type="submit" onclick="mulberry.calculate()">🪄 Calculate application
-                    order</button>
-            </div>
-        </div>
-
-        <h2>Results</h2>
-        <div id="results-placeholder-text">
-            <p>… will appear here.</p>
-        </div>
-        <div id="results-wrapper" style="display: none;">
-            <p>Your optimal application order:</p>
-            <ol id="results-list" start="0">
-                <li id="results-header-row">
-                    <div>
-                        <label for="name-result">School</label>
-                        <label for="v-result">Utility</label>
-                    </div>
-                </li>
-            </ol>
-            <p>
-                If you can only apply to $n$ colleges, you should apply to the
-                first $n$ colleges listed above.
-                Your expected utility with this application strategy, assuming you
-                enroll in the best college you get into, appears in the second column.
-            </p>
-        </div>
-
-        <h2>How does the algorithm work?</h2>
+          </li>
+        </ol>
         <p>
-            Your goal, in applying to college, is (probably) to maximize the utility of
-            the <em>best</em> school you get into. If you apply to just one school, then
-            your expected utility is its admissions probability times its utility value.
-            But if you apply to many schools, your expected utility is a conditional
-            probability expression that depends on whether you get into your first choice,
-            your second choice, and so on.
+          If you can only apply to $n$ colleges, you should apply to the first
+          $n$ colleges listed above. Your expected utility with this application
+          strategy, assuming you enroll in the best college you get into,
+          appears in the second column.
         </p>
+      </div>
 
-        <details>
-            <summary>
-                🧮 Mathematical background
-            </summary>
-            <p>
-                Suppose there are $m$ schools overall, and let $t_j$ denote
-                the utility value for school $j$ and $f_j$ its admissions probability.
-                We can order the schools so that $t_1 \leq \cdots \leq t_m$.
-            </p>
+      <h2>How does the algorithm work?</h2>
+      <p>
+        Your goal, in applying to college, is (probably) to maximize the utility
+        of the <em>best</em> school you get into. If you apply to just one
+        school, then your expected utility is its admissions probability times
+        its utility value. But if you apply to many schools, your expected
+        utility is a conditional probability expression that depends on whether
+        you get into your first choice, your second choice, and so on.
+      </p>
 
-            <p>
-                Let’s use $\mathcal{X}$ to denote the set of schools we apply to.
-                If $j \in \mathcal{X}$, then the probability $p_j$ of attending
-                school $j$ is the probability of getting <em>rejected</em> from
-                all the schools better than $j$, times the probability of getting
-                <em>accepted</em> to school $j$:
-            </p>
-
-            <p>
-                $$p_j(\mathcal{X})
-                = f_j \prod_{\substack{i \in \mathcal{X}:\\ i > j}} (1 - f_i)$$
-            </p>
-
-            <p>
-                The utility achieved by applying to the schools in $\mathcal{X}$
-                is then $t_j$ with probability $p_j(\mathcal{X})$, and the
-                expected utility
-            </p>
-
-            <p>
-                $$\begin{align*}
-                v(\mathcal{X})
-                &= \sum_{j \in \mathcal{X}} t_j p_j(\mathcal{X}) \\
-                &= \sum_{j \in \mathcal{X}} t_j f_j
-                \Bigl(\prod_{\substack{i \in \mathcal{X}:\\ i > j}} (1 - f_i)\Bigr)
-                \end{align*}$$
-            </p>
-
-            <p>
-                is what Mulberry maximizes. This function has some cool properties.
-                For example, it is a
-                <a href="https://en.wikipedia.org/wiki/Submodular_set_function">submodular set function</a>.
-            </p>
-        </details>
-
+      <details>
+        <summary>🧮 Mathematical background</summary>
         <p>
-            It turns out that
-            <strong>
-                the optimal application strategy can be characterized
-                by a certain permutation (ordering) of the schools.
-            </strong>
-            If you can only apply to one college, you should apply to the first school
-            in that permutation; if you can apply to two colleges, you should apply to
-            the first two, and so on. Mulberry takes your admissions probabilities
-            and utility parameters and computes this permutation.
+          Suppose there are $m$ schools overall, and let $t_j$ denote the
+          utility value for school $j$ and $f_j$ its admissions probability. We
+          can order the schools so that $t_1 \leq \cdots \leq t_m$.
         </p>
 
         <p>
-            The interesting thing is that the optimal permutation is <em>not</em>
-            determined by simply sorting the schools by the products of their admissions probability
-            and utility values. <strong>Mathematically, we can show that this “obvious“ idea is
-                incorrect</strong>—it can produce
-            a suboptimal result. To get the true optimum, you need to delve into
-            the conditional probabilities described above, and that’s exactly what
-            Mulberry does.
+          Let’s use $\mathcal{X}$ to denote the set of schools we apply to. If
+          $j \in \mathcal{X}$, then the probability $p_j$ of attending school
+          $j$ is the probability of getting <em>rejected</em> from all the
+          schools better than $j$, times the probability of getting
+          <em>accepted</em> to school $j$:
         </p>
 
         <p>
-            The underlying algorithm is detailed in my
-            <a href="https://github.com/maxkapur/CollegeApplication">MS thesis</a>.
-            My thesis also addresses a more general form of the problem in which colleges
-            have different application <em>fees</em> and you have a finite <em>budget</em>
-            to spend on applications. If you want to solve instances of this harder problem
-            and are comfortable with the command line,
-            check out my <a href="https://maxkapur.com/OptimalApplication.jl/dev/">Julia
-                package</a>.
-        </p>
-
-        <h2 id="what-is-utility">How do I determine my utility values?</h2>
-
-        <p>
-            A <a href="https://en.wikipedia.org/wiki/Utility">utility</a>
-            value is a number that summarizes
-            <strong>
-                how much <em>you</em> like each school
-                in light of your own priorities.
-            </strong>
-            The college’s student experience, career outcomes,
-            the cost of tuition, and the graduation rate will
-            all contribute to the utility value. You can consult
-            the <a href="https://collegescorecard.ed.gov/">College Scorecard</a> for
-            factual data about colleges and universities in the US.
+          $$p_j(\mathcal{X}) = f_j \prod_{\substack{i \in \mathcal{X}:\\ i > j}}
+          (1 - f_i)$$
         </p>
 
         <p>
-            Once you’ve read up on a target school, a good way to estimate its
-            utility value is to ask yourself the following question:
-            <strong>
-                If letters of admission to this college were sold
-                <span id="retail-outlet">at Best Buy</span>,
-                how much money would I be willing to pay for one?
-            </strong>
-            Then, if necessary, divide your answer by some constant so you can
-            fit it in the scale above.
-        </p>
-
-
-        <h2>
-            About the code
-        </h2>
-
-        <p>
-            This website is hosted using GitHub pages. The algorithm is
-            written in JavaScript. You can read all the code
-            <a href="https://github.com/maxkapur/mulberry">here</a>. This website does not use
-            cookies, so <strong>all the data you input lives only on your computer,</strong>
-            and if you refresh the page it will disappear.
-            The code is provided under a GPL license, which means that you can reuse it in your
-            own projects, but only if they are released under a similar open-source license.
+          The utility achieved by applying to the schools in $\mathcal{X}$ is
+          then $t_j$ with probability $p_j(\mathcal{X})$, and the expected
+          utility
         </p>
 
         <p>
-            <strong>Bugs, questions, comments:</strong> Submit a pull request on
-            GitHub or email me at <a href="mailto:max@maxkapur.com">max@maxkapur.com</a>.
-            My homepage is <a href="https://maxkapur.com">maxkapur.com</a>.
+          $$\begin{align*} v(\mathcal{X}) &= \sum_{j \in \mathcal{X}} t_j
+          p_j(\mathcal{X}) \\ &= \sum_{j \in \mathcal{X}} t_j f_j
+          \Bigl(\prod_{\substack{i \in \mathcal{X}:\\ i > j}} (1 - f_i)\Bigr)
+          \end{align*}$$
         </p>
 
         <p>
-            The logo and color scheme are derived from a Wikimedia Commons image by user
-            <a href="https://en.wikipedia.org/wiki/Morus_(plant)#/media/File:Wild_mulberry.jpg">
-                Geo Lightspeed7</a>.
+          is what Mulberry maximizes. This function has some cool properties.
+          For example, it is a
+          <a href="https://en.wikipedia.org/wiki/Submodular_set_function"
+            >submodular set function</a
+          >.
         </p>
+      </details>
+
+      <p>
+        It turns out that
+        <strong>
+          the optimal application strategy can be characterized by a certain
+          permutation (ordering) of the schools.
+        </strong>
+        If you can only apply to one college, you should apply to the first
+        school in that permutation; if you can apply to two colleges, you should
+        apply to the first two, and so on. Mulberry takes your admissions
+        probabilities and utility parameters and computes this permutation.
+      </p>
+
+      <p>
+        The interesting thing is that the optimal permutation is
+        <em>not</em> determined by simply sorting the schools by the products of
+        their admissions probability and utility values.
+        <strong
+          >Mathematically, we can show that this “obvious“ idea is
+          incorrect</strong
+        >—it can produce a suboptimal result. To get the true optimum, you need
+        to delve into the conditional probabilities described above, and that’s
+        exactly what Mulberry does.
+      </p>
+
+      <p>
+        The underlying algorithm is detailed in my
+        <a href="https://github.com/maxkapur/CollegeApplication">MS thesis</a>.
+        My thesis also addresses a more general form of the problem in which
+        colleges have different application <em>fees</em> and you have a finite
+        <em>budget</em> to spend on applications. If you want to solve instances
+        of this harder problem and are comfortable with the command line, check
+        out my
+        <a href="https://maxkapur.com/OptimalApplication.jl/dev/"
+          >Julia package</a
+        >.
+      </p>
+
+      <h2 id="what-is-utility">How do I determine my utility values?</h2>
+
+      <p>
+        A <a href="https://en.wikipedia.org/wiki/Utility">utility</a>
+        value is a number that summarizes
+        <strong>
+          how much <em>you</em> like each school in light of your own
+          priorities.
+        </strong>
+        The college’s student experience, career outcomes, the cost of tuition,
+        and the graduation rate will all contribute to the utility value. You
+        can consult the
+        <a href="https://collegescorecard.ed.gov/">College Scorecard</a> for
+        factual data about colleges and universities in the US.
+      </p>
+
+      <p>
+        Once you’ve read up on a target school, a good way to estimate its
+        utility value is to ask yourself the following question:
+        <strong>
+          If letters of admission to this college were sold
+          <span id="retail-outlet">at Best Buy</span>, how much money would I be
+          willing to pay for one?
+        </strong>
+        Then, if necessary, divide your answer by some constant so you can fit
+        it in the scale above.
+      </p>
+
+      <h2>About the code</h2>
+
+      <p>
+        This website is hosted using GitHub pages. The algorithm is written in
+        JavaScript. You can read all the code
+        <a href="https://github.com/maxkapur/mulberry">here</a>. This website
+        does not use cookies, so
+        <strong>all the data you input lives only on your computer,</strong>
+        and if you refresh the page it will disappear. The code is provided
+        under a GPL license, which means that you can reuse it in your own
+        projects, but only if they are released under a similar open-source
+        license.
+      </p>
+
+      <p>
+        <strong>Bugs, questions, comments:</strong> Submit a pull request on
+        GitHub or email me at
+        <a href="mailto:max@maxkapur.com">max@maxkapur.com</a>. My homepage is
+        <a href="https://maxkapur.com">maxkapur.com</a>.
+      </p>
+
+      <p>
+        The logo and color scheme are derived from a Wikimedia Commons image by
+        user
+        <a
+          href="https://en.wikipedia.org/wiki/Morus_(plant)#/media/File:Wild_mulberry.jpg"
+        >
+          Geo Lightspeed7</a
+        >.
+      </p>
     </div>
-
-</body>
-
+  </body>
 </html>
