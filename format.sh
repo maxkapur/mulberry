@@ -2,4 +2,4 @@
  
 set -ex
 
-npx prettier . --write
+npm exec -- prettier . --write

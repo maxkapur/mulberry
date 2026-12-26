@@ -4,6 +4,6 @@ set -ex
 
 mkdir -p dist/resources/
 
-tsc
+npm exec -- tsc
 cp index.html main.css dist/
 cp resources/* dist/resources/
