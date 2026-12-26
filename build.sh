@@ -4,6 +4,6 @@ set -ex
 
 mkdir -p dist/resources/
 
-npm exec -p typescript tsc
+npm exec -- tsc
 cp index.html main.css dist/
 cp resources/* dist/resources/
