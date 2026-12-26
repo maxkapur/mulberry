@@ -340,3 +340,13 @@ function initialize () {
 
     populateRetailOutlet();
 }
+
+// TODO: Attach these event handlers dynamically
+const mulberry = {
+    initialize,
+    addCollegeEntry,
+    removeCollegeEntry,
+    calculate
+};
+
+(window as any).mulberry = mulberry;
