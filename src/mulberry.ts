@@ -1,100 +1,114 @@
-function isSortedAsc(arr: number[]) {
-  return arr.every((v, i, a) => !i || a[i - 1] <= v);
-}
-
-// Holds the name, admissions probability, and utility associated with a college
+// Holds the name, admissions probability, and utility associated with a
+// college. Convention: "probability" is between 0 and 1, "percentage" is an
+// integer probability between 0 and 100.
 class College {
   name: string;
-  f: number;
-  t: number;
+  probability: number;
+  utility: number;
 
-  constructor(name: string, f: number, t: number) {
+  constructor(name: string, probability: number, utility: number) {
     this.name = name;
-    this.f = f;
-    this.t = t;
+    this.probability = probability;
+    this.utility = utility;
   }
 
   // Constructor that checks variable ranges
-  static safeNew(name: string, f: number, t: number) {
-    console.assert(0 < f && f <= 1, `f = ${f} not in (0, 1]`);
-    console.assert(t >= 0, `t = ${t} < 0`);
-    return new College(name, f, t);
+  static safeNew(name: string, probability: number, utility: number) {
+    console.assert(
+      0 < probability && probability <= 1,
+      `f = ${probability} not in (0, 1]`,
+    );
+    console.assert(utility >= 0, `t = ${utility} < 0`);
+    return new College(name, probability, utility);
   }
 
-  get ft() {
-    return this.f * this.t;
+  get expectedUtility() {
+    return this.probability * this.utility;
   }
 
   // Update t to reflect the marginal utility relative to a portfolio containing
   // c. Returns a college.
   discount(c: College) {
-    if (this.t < c.t) {
-      return new College(this.name, this.f, this.t * (1 - c.f));
+    if (this.utility < c.utility) {
+      return new College(
+        this.name,
+        this.probability,
+        this.utility * (1 - c.probability),
+      );
     } else {
-      return new College(this.name, this.f, this.t - c.ft);
+      return new College(
+        this.name,
+        this.probability,
+        this.utility - c.expectedUtility,
+      );
     }
   }
 }
 
 // Results of application order computation
 class ApplicationSequence {
-  names: string[]; // Sorted college names
-  v: number[]; // Corresponding valuations
+  // Sorted college names
+  names: string[];
+
+  // Corresponding valuations. Unlike expected utility, valuation is relative to
+  // the portfolio as a whole: valuations[i] gives the expected utility when
+  // applying to colleges ranked 0 through i.
+  valuations: number[];
 
   // Used as a null comparison in sort algorithm
   static dummyCollege = new College("Dummy", 0.0, -1.0);
 
-  constructor(names: string[], v: number[]) {
+  constructor(names: string[], valuations: number[]) {
     this.names = names;
-    this.v = v;
+    this.valuations = valuations;
   }
 
   // Compute the application order, given an array of colleges. Modifies
   // colleges in place, so cannot be used repetitively.
   static from(colleges: College[]) {
-    let m = colleges.length;
+    let n = colleges.length;
 
     let bestIdx = 0;
 
-    for (let i = 0; i < m; i++) {
-      if (colleges[i].ft >= colleges[bestIdx].ft) {
+    for (let i = 0; i < n; i++) {
+      if (colleges[i].expectedUtility >= colleges[bestIdx].expectedUtility) {
         bestIdx = i;
       }
     }
 
-    let bestC = colleges[bestIdx];
+    let bestCollege = colleges[bestIdx];
 
     const sequence = new ApplicationSequence([], []);
 
-    for (let j = 0; j < m; j++) {
+    for (let j = 0; j < n; j++) {
       console.log(colleges);
 
-      sequence.names.push(bestC.name);
-      const previousV = j > 0 ? sequence.v[j - 1] : 0.0;
-      sequence.v.push(previousV + bestC.ft);
-      if (j == m - 1) break;
+      sequence.names.push(bestCollege.name);
+      const previousV = j > 0 ? sequence.valuations[j - 1] : 0.0;
+      sequence.valuations.push(previousV + bestCollege.expectedUtility);
+      if (j == n - 1) break;
 
       let newBestIdx = -1;
-      let newBestC = ApplicationSequence.dummyCollege;
+      let newBestCollege = ApplicationSequence.dummyCollege;
 
       for (let i = 0; i < bestIdx; i++) {
-        colleges[i] = colleges[i].discount(bestC);
-        if (colleges[i].ft >= newBestC.ft) {
+        colleges[i] = colleges[i].discount(bestCollege);
+        if (colleges[i].expectedUtility >= newBestCollege.expectedUtility) {
           newBestIdx = i;
-          newBestC = colleges[i];
+          newBestCollege = colleges[i];
         }
       }
 
       for (let i = bestIdx; i < colleges.length - 1; i++) {
-        colleges[i] = colleges[i + 1].discount(bestC);
-        if (colleges[i].ft >= newBestC.ft) {
+        colleges[i] = colleges[i + 1].discount(bestCollege);
+        if (colleges[i].expectedUtility >= newBestCollege.expectedUtility) {
           newBestIdx = i;
-          newBestC = colleges[i];
+          newBestCollege = colleges[i];
         }
       }
 
       bestIdx = newBestIdx;
-      bestC = colleges[newBestIdx];
+      bestCollege = colleges[newBestIdx];
 
       colleges.pop();
     }
@@ -107,12 +121,20 @@ class ApplicationSequence {
   // Check that the results are cogent
   check() {
     console.log(this.names);
-    console.log(this.v);
+    console.log(this.valuations);
     console.assert(
-      this.names.length == this.v.length,
+      this.names.length == this.valuations.length,
       "length of output vectors don't agree!",
     );
-    console.assert(isSortedAsc(this.v), "v not sorted!");
+    console.assert(
+      ApplicationSequence.isSortedAsc(this.valuations),
+      "v not sorted!",
+    );
+  }
+
+  // Check if array is sorted
+  static isSortedAsc(arr: number[]) {
+    return arr.every((value, index, arr) => !index || arr[index - 1] <= value);
   }
 }
 
@@ -120,83 +142,95 @@ class ApplicationSequence {
 class CollegeInput {
   tableRow: HTMLTableRowElement;
   nameInput: HTMLInputElement;
-  fInput: HTMLInputElement;
-  tInput: HTMLInputElement;
+  percentageInput: HTMLInputElement;
+  utilityInput: HTMLInputElement;
 
-  constructor(initialName: string, initialF: bigint, initialT: bigint) {
+  constructor(
+    initialName: string,
+    initialProbability: bigint,
+    initialUtility: bigint,
+  ) {
     this.tableRow = document.createElement("tr");
 
     const { nameInputCell, nameInput } =
       CollegeInput.makeNameInputCell(initialName);
     this.tableRow.appendChild(nameInputCell);
     this.nameInput = nameInput;
-    const { fInputCell, fInput } = CollegeInput.makeFInputCell(initialF);
-    this.tableRow.appendChild(fInputCell);
-    this.fInput = fInput;
-    const { tInputCell, tInput } = CollegeInput.makeTInputCell(initialT);
-    this.tableRow.appendChild(tInputCell);
-    this.tInput = tInput;
+
+    const {
+      percentageInputCell: percentageInputCell,
+      percentageInput: probabilityInput,
+    } = CollegeInput.makePercentageInputCell(initialProbability);
+    this.tableRow.appendChild(percentageInputCell);
+    this.percentageInput = probabilityInput;
+
+    const { utilityInputCell, utilityInput } =
+      CollegeInput.makeUtilityInputCell(initialUtility);
+    this.tableRow.appendChild(utilityInputCell);
+    this.utilityInput = utilityInput;
   }
 
   // Name entry
   static makeNameInputCell(initialName: string) {
-    let nameInputCell = document.createElement("td");
-    let nameInput = document.createElement("input");
-    nameInput.setAttribute("type", "string");
-    nameInput.setAttribute("value", initialName);
-    nameInput.setAttribute("name", "name-input");
-    nameInputCell.appendChild(nameInput);
-    return { nameInputCell, nameInput };
+    let cell = document.createElement("td");
+    let input = document.createElement("input");
+    input.setAttribute("type", "string");
+    input.setAttribute("value", initialName);
+    input.setAttribute("name", "name-input");
+    cell.appendChild(input);
+    return { nameInputCell: cell, nameInput: input };
   }
 
   // Admit probability entry
-  static makeFInputCell(initialF: bigint) {
-    let fInputCell = document.createElement("td");
+  static makePercentageInputCell(initialPercentage: bigint) {
+    let cell = document.createElement("td");
 
-    let fInput = document.createElement("input");
-    fInput.setAttribute("type", "range");
-    fInput.setAttribute("min", "1");
-    fInput.setAttribute("max", "100");
-    fInput.setAttribute("step", "1");
-    fInput.setAttribute("value", String(initialF));
-    fInput.addEventListener("input", () => {
-      fInputLabel.innerText = `${fInput.value}%`;
+    let input = document.createElement("input");
+    input.setAttribute("type", "range");
+    input.setAttribute("min", "1");
+    input.setAttribute("max", "100");
+    input.setAttribute("step", "1");
+    input.setAttribute("value", String(initialPercentage));
+    input.addEventListener("input", () => {
+      label.innerText = `${input.value}%`;
     });
-    fInput.setAttribute("name", "f-input");
-    fInputCell.appendChild(fInput);
+    input.setAttribute("name", "f-input");
+    cell.appendChild(input);
 
-    let fInputLabel = document.createElement("label");
-    fInputLabel.classList.add("numeric-label");
-    fInputLabel.innerText = `${initialF}%`;
-    fInputCell.appendChild(fInputLabel);
-    return { fInputCell, fInput };
+    let label = document.createElement("label");
+    label.classList.add("numeric-label");
+    label.innerText = `${initialPercentage}%`;
+    cell.appendChild(label);
+    return { percentageInputCell: cell, percentageInput: input };
   }
 
   // Utility entry
-  static makeTInputCell(initialT: bigint) {
-    let tInputCell = document.createElement("td");
-    let tInput = document.createElement("input");
-    tInput.setAttribute("type", "range");
-    tInput.setAttribute("min", "1");
-    tInput.setAttribute("max", "500");
-    tInput.setAttribute("step", "1");
-    tInput.setAttribute("value", String(initialT));
-    tInput.addEventListener("input", () => {
-      tInputLabel.innerText = `${tInput.value}`;
+  static makeUtilityInputCell(initialUtility: bigint) {
+    let cell = document.createElement("td");
+
+    let input = document.createElement("input");
+    input.setAttribute("type", "range");
+    input.setAttribute("min", "1");
+    input.setAttribute("max", "500");
+    input.setAttribute("step", "1");
+    input.setAttribute("value", String(initialUtility));
+    input.addEventListener("input", () => {
+      label.innerText = `${input.value}`;
     });
-    tInput.setAttribute("name", "t-input");
-    tInputCell.appendChild(tInput);
-    let tInputLabel = document.createElement("label");
-    tInputLabel.classList.add("numeric-label");
-    tInputLabel.innerText = `${initialT}`;
-    tInputCell.appendChild(tInputLabel);
-    return { tInputCell, tInput };
+    input.setAttribute("name", "t-input");
+    cell.appendChild(input);
+
+    let label = document.createElement("label");
+    label.classList.add("numeric-label");
+    label.innerText = `${initialUtility}`;
+    cell.appendChild(label);
+    return { utilityInputCell: cell, utilityInput: input };
   }
 
   get college() {
     const name = this.nameInput.value;
-    const f = parseFloat(this.fInput.value) / 100;
-    const t = parseFloat(this.tInput.value);
+    const f = parseFloat(this.percentageInput.value) / 100;
+    const t = parseFloat(this.utilityInput.value);
     return College.safeNew(name, f, t);
   }
 
@@ -243,10 +277,15 @@ class CollegeInputManager {
   // random placeholders
   addCollegeInput() {
     let initialName = RandomPhraseGenerator.randomCollegeName();
-    let initialF = BigInt(Math.ceil(100 * Math.sqrt(Math.random())));
-    let initialT = 3n * initialF + BigInt(Math.ceil(200 * Math.random()));
+    let initialPercentage = BigInt(Math.ceil(100 * Math.sqrt(Math.random())));
+    let initialUtility =
+      3n * initialPercentage + BigInt(Math.ceil(200 * Math.random()));
 
-    const collegeInput = new CollegeInput(initialName, initialF, initialT);
+    const collegeInput = new CollegeInput(
+      initialName,
+      initialPercentage,
+      initialUtility,
+    );
     this.collegeInputTable.appendChild(collegeInput.tableRow);
     this.collegeInputs.push(collegeInput);
     this.removeCollegeButton.disabled = false;
@@ -286,22 +325,22 @@ class CollegeInputManager {
     );
 
     for (let i = 0; i < this.collegeInputs.length; i++) {
-      let resultX = document.createElement("label");
-      resultX.setAttribute("name", "name-result");
-      resultX.innerText = result.names[i];
+      let nameLabel = document.createElement("label");
+      nameLabel.setAttribute("name", "name-result");
+      nameLabel.innerText = result.names[i];
 
-      let resultV = document.createElement("label");
-      resultV.classList.add("numeric-label");
-      resultV.setAttribute("name", "v-result");
-      resultV.innerText = result.v[i].toLocaleString("en-US", {
+      let valuationLabel = document.createElement("label");
+      valuationLabel.classList.add("numeric-label");
+      valuationLabel.setAttribute("name", "v-result");
+      valuationLabel.innerText = result.valuations[i].toLocaleString("en-US", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       });
 
       let resultRow = document.createElement("li");
       let resultLabelsWrapper = document.createElement("div");
-      resultLabelsWrapper.appendChild(resultX);
-      resultLabelsWrapper.appendChild(resultV);
+      resultLabelsWrapper.appendChild(nameLabel);
+      resultLabelsWrapper.appendChild(valuationLabel);
       resultRow.appendChild(resultLabelsWrapper);
       resultsList.appendChild(resultRow);
     }
