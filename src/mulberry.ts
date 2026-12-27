@@ -20,8 +20,8 @@ class College {
     return this.f * this.t;
   }
 
-  // Update t to reflect the marginal utility relative to a portfolio containing c.
-  // Returns a college.
+  // Update t to reflect the marginal utility relative to a portfolio containing
+  // c. Returns a college.
   discount(c: College) {
     if (this.t < c.t) {
       return newCollegeWithChecks(this.name, this.f, this.t * (1 - c.f));
@@ -42,14 +42,44 @@ function newCollegeWithChecks(name: string, f: number, t: number) {
 }
 
 // For generating random colleges
-const ADJECTIVES =
-  "Absolute Basic Cowardly Dusty Eternal First Gorgeous Helluva Insincere Just Kramer Last Moldy Northernmost Overrated Practical Questionable Wicked XYZ Yesterday Zealous".split(
-    " ",
-  );
-const NOUNS =
-  "College,University,Institute of Technology,Arts Institute,Performance Institute,School of Dentistry,Conservatory,Academy,Police Academy,Polytechnic,Seminary,Ashram,Hermitage".split(
-    ",",
-  );
+const ADJECTIVES = [
+  "Absolute",
+  "Basic",
+  "Cowardly",
+  "Dusty",
+  "Eternal",
+  "First",
+  "Gorgeous",
+  "Helluva",
+  "Insincere",
+  "Just",
+  "Kramer",
+  "Last",
+  "Moldy",
+  "Northernmost",
+  "Overrated",
+  "Practical",
+  "Questionable",
+  "Wicked",
+  "XYZ",
+  "Yesterday",
+  "Zealous",
+];
+const NOUNS = [
+  "College",
+  "University",
+  "Institute of Technology",
+  "Arts Institute",
+  "Performance Institute",
+  "School of Dentistry",
+  "Conservatory",
+  "Academy",
+  "Police Academy",
+  "Polytechnic",
+  "Seminary",
+  "Ashram",
+  "Hermitage",
+];
 
 // Generate a random college name to serve as a placeholder for user input
 function randomCollegeName() {
@@ -331,10 +361,19 @@ class CollegeInputManager {
     }
   }
 }
-const RETAIL_OUTLETS =
-  "at 7/11,at Best Buy,at Radioshack,at Target,at Subway,at Chipotle,on Steam,on Craigslist,at Home Depot,in the greeting cards aisle".split(
-    ",",
-  );
+
+const RETAIL_OUTLETS = [
+  "at 7/11",
+  "at Best Buy",
+  "at Radioshack",
+  "at Target",
+  "at Subway",
+  "at Chipotle",
+  "on Steam",
+  "on Craigslist",
+  "at Home Depot",
+  "in the greeting cards aisle",
+];
 
 // Populate the retail outlet with a retail outlet
 function populateRetailOutlet() {
