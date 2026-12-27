@@ -140,9 +140,8 @@ function computeApplicationOrder(colleges: College[]) {
 
 // Building blocks for a college input row:
 // Name entry
-function makeNameInputCell(j: bigint, name: string) {
+function makeNameInputCell(name: string) {
   let nameInputCell = document.createElement("td");
-  nameInputCell.setAttribute("id", `name-input-wrapper-${j}`);
   let nameInput = document.createElement("input");
   nameInput.setAttribute("type", "string");
   nameInput.setAttribute("value", name);
@@ -152,9 +151,8 @@ function makeNameInputCell(j: bigint, name: string) {
 }
 
 // Admit probability entry
-function makeFInputCell(j: bigint, f: number) {
+function makeFInputCell(f: number) {
   let fInputCell = document.createElement("td");
-  fInputCell.setAttribute("id", `f-input-wrapper-${j}`);
 
   let fInput = document.createElement("input");
   fInput.setAttribute("type", "range");
@@ -176,9 +174,8 @@ function makeFInputCell(j: bigint, f: number) {
 }
 
 // Utility entry
-function makeTInputCell(j: bigint, t: number) {
+function makeTInputCell(t: number) {
   let tInputCell = document.createElement("td");
-  tInputCell.setAttribute("id", `t-input-wrapper-${j}`);
   let tInput = document.createElement("input");
   tInput.setAttribute("type", "range");
   tInput.setAttribute("min", "1");
@@ -212,36 +209,46 @@ const collegeInputTable = <HTMLElement>(
 const collegeInputs: CollegeInput[] = [];
 
 class CollegeInput {
+  tableRow: HTMLTableRowElement;
   nameInput: HTMLInputElement;
   fInput: HTMLInputElement;
   tInput: HTMLInputElement;
 
-  constructor(j: bigint) {
-    let newCollegeEntry = document.createElement("tr");
-    collegeInputTable.appendChild(newCollegeEntry);
+  constructor() {
+    this.tableRow = document.createElement("tr");
+    collegeInputTable.appendChild(this.tableRow);
 
     let name = randomCollegeName();
     let f = Math.ceil(100 * Math.sqrt(Math.random()));
     let t = 3 * f + Math.ceil(200 * Math.random());
 
-    const { nameInputCell, nameInput } = makeNameInputCell(j, name);
-    newCollegeEntry.appendChild(nameInputCell);
+    const { nameInputCell, nameInput } = makeNameInputCell(name);
+    this.tableRow.appendChild(nameInputCell);
     this.nameInput = nameInput;
-    const { fInputCell, fInput } = makeFInputCell(j, f);
-    newCollegeEntry.appendChild(fInputCell);
+    const { fInputCell, fInput } = makeFInputCell(f);
+    this.tableRow.appendChild(fInputCell);
     this.fInput = fInput;
-    const { tInputCell, tInput } = makeTInputCell(j, t);
-    newCollegeEntry.appendChild(tInputCell);
+    const { tInputCell, tInput } = makeTInputCell(t);
+    this.tableRow.appendChild(tInputCell);
     this.tInput = tInput;
+  }
+
+  get college() {
+    const name = this.nameInput.value;
+    const f = parseFloat(this.fInput.value) / 100;
+    const t = parseFloat(this.tInput.value);
+    return newCollegeWithChecks(name, f, t);
+  }
+
+  destroy() {
+    this.tableRow.remove();
   }
 }
 
 // When the user clicks the add college button
 function addCollegeEntry() {
-  let j = collegeCounter;
-  const collegeInput = new CollegeInput(j);
+  const collegeInput = new CollegeInput();
   collegeInputs.push(collegeInput);
-  collegeCounter++;
   (<HTMLInputElement>document.getElementById("remove-school-button")).disabled =
     false;
   (<HTMLInputElement>document.getElementById("calculate-button")).disabled =
@@ -251,14 +258,7 @@ function addCollegeEntry() {
 // When the user clicks the remove college button
 function removeCollegeEntry() {
   if (collegeInputs.length > 0) {
-    let lastEntry = <HTMLElement>(
-      (<HTMLElement>document.getElementById("school-input-table-body"))
-        .lastElementChild
-    );
-    collegeInputs.pop();
-    (<HTMLElement>(
-      document.getElementById("school-input-table-body")
-    )).removeChild(lastEntry);
+    collegeInputs.pop()?.destroy();
   }
 
   if (collegeInputs.length == 0) {
@@ -280,12 +280,7 @@ function calculate() {
   resultsList.innerText = "";
   resultsList.appendChild(resultsHeaderRow);
 
-  const colleges = collegeInputs.map((collegeInput) => {
-    const name = collegeInput.nameInput.value;
-    const f = parseFloat(collegeInput.fInput.value) / 100;
-    const t = parseFloat(collegeInput.tInput.value);
-    return newCollegeWithChecks(name, f, t);
-  });
+  const colleges = collegeInputs.map((collegeInput) => collegeInput.college);
   const result = computeApplicationOrder(colleges);
 
   (<HTMLElement>(
