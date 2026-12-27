@@ -16,17 +16,18 @@ glob("dist/**/*.ts", (err, matches) => {
 async function renderMathInHTMLFile(file) {
   readFile(file, { encoding: "utf8" }, (err, data) => {
     if (err) throw err;
-    const dom = new JSDOM(data);
 
+    const dom = new JSDOM(data);
     globalThis.document = dom.window.document;
     globalThis.Node = dom.window.Node;
+
     renderMathInElement(dom.window.document.body, {
       delimiters: [
         { left: "$$", right: "$$", display: true },
         { left: "$", right: "$", display: false },
       ],
-      throwOnError: false,
     });
+
     writeFile(file, dom.serialize(), () => {
       console.log(`Rendered math in ${file}`);
     });
