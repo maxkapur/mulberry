@@ -38,64 +38,75 @@ class College {
   }
 }
 
-// Used internally as a null comparison in sort algorithm
-const DUMMY_COLLEGE = new College("Dummy", 0.0, -1.0);
-
-// For generating random colleges
-const ADJECTIVES = [
-  "Absolute",
-  "Basic",
-  "Cowardly",
-  "Dusty",
-  "Eternal",
-  "First",
-  "Gorgeous",
-  "Helluva",
-  "Insincere",
-  "Just",
-  "Kramer",
-  "Last",
-  "Moldy",
-  "Northernmost",
-  "Overrated",
-  "Practical",
-  "Questionable",
-  "Wicked",
-  "XYZ",
-  "Yesterday",
-  "Zealous",
-];
-const NOUNS = [
-  "College",
-  "University",
-  "Institute of Technology",
-  "Arts Institute",
-  "Performance Institute",
-  "School of Dentistry",
-  "Conservatory",
-  "Academy",
-  "Police Academy",
-  "Polytechnic",
-  "Seminary",
-  "Ashram",
-  "Hermitage",
-];
-
-// Generate a random college name to serve as a placeholder for user input
-function randomCollegeName() {
-  let adj = ADJECTIVES[Math.floor(Math.random() * ADJECTIVES.length)];
-  let noun = NOUNS[Math.floor(Math.random() * NOUNS.length)];
-  return `${adj} ${noun}`;
-}
-
 // Results of application order computation
-class applicationOrder {
-  names: string[];
-  v: number[];
+class ApplicationSequence {
+  names: string[]; // Sorted college names
+  v: number[]; // Corresponding valuations
+
+  // Used as a null comparison in sort algorithm
+  static dummyCollege = new College("Dummy", 0.0, -1.0);
 
   constructor(names: string[], v: number[]) {
-    this.names = names; // Sorted college names
-    this.v = v; // Corresponding valuations
+    this.names = names;
+    this.v = v;
+  }
+
+  // Compute the application order, given an array of colleges. Modifies
+  // colleges in place, so cannot be used repetitively.
+  static from(colleges: College[]) {
+    let m = colleges.length;
+
+    let bestIdx = 0;
+
+    for (let i = 0; i < m; i++) {
+      if (colleges[i].ft >= colleges[bestIdx].ft) {
+        bestIdx = i;
+      }
+    }
+
+    let bestC = colleges[bestIdx];
+
+    const sequence = new ApplicationSequence([bestC.name], [bestC.ft]);
+
+    for (let j = 0; j < m - 1; j++) {
+      console.log(colleges);
+
+      if (j > 0) {
+        sequence.names.push(bestC.name);
+        sequence.v.push(sequence.v[j - 1] + bestC.ft);
+      }
+
+      let newBestIdx = -1;
+      let newBestC = ApplicationSequence.dummyCollege;
+
+      for (let i = 0; i < bestIdx; i++) {
+        colleges[i] = colleges[i].discount(bestC);
+        if (colleges[i].ft >= newBestC.ft) {
+          newBestIdx = i;
+          newBestC = colleges[i];
+        }
+      }
+
+      for (let i = bestIdx; i < colleges.length - 1; i++) {
+        colleges[i] = colleges[i + 1].discount(bestC);
+        if (colleges[i].ft >= newBestC.ft) {
+          newBestIdx = i;
+          newBestC = colleges[i];
+        }
+      }
+
+      bestIdx = newBestIdx;
+      bestC = colleges[newBestIdx];
+
+      colleges.pop();
+    }
+
+    sequence.names.push(bestC.name);
+    sequence.v.push(sequence.v[m - 2] + bestC.ft);
+
+    sequence.check();
+
+    return sequence;
   }
 
   // Check that the results are cogent
@@ -108,64 +119,6 @@ class applicationOrder {
     );
     console.assert(isSortedAsc(this.v), "v not sorted!");
   }
-}
-
-// Compute the application order, given an array of colleges
-// Modifies colleges in place, so cannot be used repetitively
-function computeApplicationOrder(colleges: College[]) {
-  let m = colleges.length;
-
-  let bestIdx = 0;
-
-  for (let i = 0; i < m; i++) {
-    if (colleges[i].ft >= colleges[bestIdx].ft) {
-      bestIdx = i;
-    }
-  }
-
-  let bestC = colleges[bestIdx];
-
-  const result = new applicationOrder([bestC.name], [bestC.ft]);
-
-  for (let j = 0; j < m - 1; j++) {
-    console.log(colleges);
-
-    if (j > 0) {
-      result.names.push(bestC.name);
-      result.v.push(result.v[j - 1] + bestC.ft);
-    }
-
-    let newBestIdx = -1;
-    let newBestC = DUMMY_COLLEGE;
-
-    for (let i = 0; i < bestIdx; i++) {
-      colleges[i] = colleges[i].discount(bestC);
-      if (colleges[i].ft >= newBestC.ft) {
-        newBestIdx = i;
-        newBestC = colleges[i];
-      }
-    }
-
-    for (let i = bestIdx; i < colleges.length - 1; i++) {
-      colleges[i] = colleges[i + 1].discount(bestC);
-      if (colleges[i].ft >= newBestC.ft) {
-        newBestIdx = i;
-        newBestC = colleges[i];
-      }
-    }
-
-    bestIdx = newBestIdx;
-    bestC = colleges[newBestIdx];
-
-    colleges.pop();
-  }
-
-  result.names.push(bestC.name);
-  result.v.push(result.v[m - 2] + bestC.ft);
-
-  result.check();
-
-  return result;
 }
 
 // One instance = one row in the college input table
@@ -294,7 +247,7 @@ class CollegeInputManager {
   // When the user clicks the add college button: Add a new college row with
   // random placeholders
   addCollegeInput() {
-    let initialName = randomCollegeName();
+    let initialName = RandomPhraseGenerator.randomCollegeName();
     let initialF = BigInt(Math.ceil(100 * Math.sqrt(Math.random())));
     let initialT = 3n * initialF + BigInt(Math.ceil(200 * Math.random()));
 
@@ -329,7 +282,7 @@ class CollegeInputManager {
     const colleges = this.collegeInputs.map(
       (collegeInput) => collegeInput.college,
     );
-    const result = computeApplicationOrder(colleges);
+    const result = ApplicationSequence.from(colleges);
 
     (<HTMLElement>(
       document.getElementById("results-placeholder-text")
@@ -362,25 +315,80 @@ class CollegeInputManager {
   }
 }
 
-const RETAIL_OUTLETS = [
-  "at 7/11",
-  "at Best Buy",
-  "at Radioshack",
-  "at Target",
-  "at Subway",
-  "at Chipotle",
-  "on Steam",
-  "on Craigslist",
-  "at Home Depot",
-  "in the greeting cards aisle",
-];
+class RandomPhraseGenerator {
+  // For generating random colleges
+  static adjectives = [
+    "Absolute",
+    "Basic",
+    "Cowardly",
+    "Dusty",
+    "Eternal",
+    "First",
+    "Gorgeous",
+    "Helluva",
+    "Insincere",
+    "Just",
+    "Kramer",
+    "Last",
+    "Moldy",
+    "Northernmost",
+    "Overrated",
+    "Practical",
+    "Questionable",
+    "Wicked",
+    "XYZ",
+    "Yesterday",
+    "Zealous",
+  ];
 
-// Populate the retail outlet with a retail outlet
-function populateRetailOutlet() {
-  let retailOutlet =
-    RETAIL_OUTLETS[Math.floor(Math.random() * RETAIL_OUTLETS.length)];
-  (<HTMLElement>document.getElementById("retail-outlet")).innerText =
-    retailOutlet;
+  static nouns = [
+    "College",
+    "University",
+    "Institute of Technology",
+    "Arts Institute",
+    "Performance Institute",
+    "School of Dentistry",
+    "Conservatory",
+    "Academy",
+    "Police Academy",
+    "Polytechnic",
+    "Seminary",
+    "Ashram",
+    "Hermitage",
+  ];
+
+  // Generate a random college name to serve as a placeholder for user input
+  static randomCollegeName() {
+    let adj =
+      RandomPhraseGenerator.adjectives[
+        Math.floor(Math.random() * RandomPhraseGenerator.adjectives.length)
+      ];
+    let noun =
+      RandomPhraseGenerator.nouns[
+        Math.floor(Math.random() * RandomPhraseGenerator.nouns.length)
+      ];
+    return `${adj} ${noun}`;
+  }
+
+  static retailOutlets = [
+    "at 7/11",
+    "at Best Buy",
+    "at Radioshack",
+    "at Target",
+    "at Subway",
+    "at Chipotle",
+    "on Steam",
+    "on Craigslist",
+    "at Home Depot",
+    "in the greeting cards aisle",
+  ];
+
+  // Populate the retail outlet with a retail outlet
+  static randomRetailOutlet() {
+    return RandomPhraseGenerator.retailOutlets[
+      Math.floor(Math.random() * RandomPhraseGenerator.retailOutlets.length)
+    ];
+  }
 }
 
 // Runs on page load
@@ -392,7 +400,8 @@ function initialize() {
     collegeInputManager.addCollegeInput();
   }
 
-  populateRetailOutlet();
+  (<HTMLElement>document.getElementById("retail-outlet")).innerText =
+    RandomPhraseGenerator.randomRetailOutlet();
 }
 
 // TODO: Attach these event handlers dynamically
