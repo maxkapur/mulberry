@@ -16,9 +16,9 @@ class College {
   static safeNew(name: string, probability: number, utility: number) {
     console.assert(
       0 < probability && probability <= 1,
-      `f = ${probability} not in (0, 1]`,
+      `probability = ${probability} not in (0, 1]`,
     );
-    console.assert(utility >= 0, `t = ${utility} < 0`);
+    console.assert(utility >= 0, `utility = ${utility} < 0`);
     return new College(name, probability, utility);
   }
 
@@ -128,7 +128,7 @@ class ApplicationSequence {
     );
     console.assert(
       ApplicationSequence.isSortedAsc(this.valuations),
-      "v not sorted!",
+      "valuations not sorted!",
     );
   }
 
@@ -194,7 +194,7 @@ class CollegeInput {
     input.addEventListener("input", () => {
       label.innerText = `${input.value}%`;
     });
-    input.setAttribute("name", "f-input");
+    input.setAttribute("name", "percentage-input");
     cell.appendChild(input);
 
     let label = document.createElement("label");
@@ -217,7 +217,7 @@ class CollegeInput {
     input.addEventListener("input", () => {
       label.innerText = `${input.value}`;
     });
-    input.setAttribute("name", "t-input");
+    input.setAttribute("name", "utility-input");
     cell.appendChild(input);
 
     let label = document.createElement("label");
@@ -229,9 +229,9 @@ class CollegeInput {
 
   get college() {
     const name = this.nameInput.value;
-    const f = parseFloat(this.percentageInput.value) / 100;
-    const t = parseFloat(this.utilityInput.value);
-    return College.safeNew(name, f, t);
+    const probability = parseFloat(this.percentageInput.value) / 100;
+    const utility = parseFloat(this.utilityInput.value);
+    return College.safeNew(name, probability, utility);
   }
 
   destroy() {
@@ -250,7 +250,7 @@ class CollegeInputManager {
     this.collegeInputs = [];
 
     this.collegeInputTable = <HTMLTableElement>(
-      document.getElementById("school-input-table-body")
+      document.getElementById("college-input-table-body")
     );
 
     this.addCollegeButton = <HTMLButtonElement>(
