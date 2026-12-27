@@ -3,13 +3,16 @@ import { cpSync, rmSync, glob, readFile, writeFile } from "node:fs";
 import renderMathInElement from "katex/contrib/auto-render";
 import { JSDOM } from "jsdom";
 
+// Copy source files
 cpSync("src", "dist", { recursive: true });
 
+// Delete redundant typescript sources
 glob("dist/**/*.ts", (err, matches) => {
   if (err) throw err;
   matches.forEach((element) => rmSync(element));
 });
 
+// Render KaTeX statically/in place
 async function renderMathInHTMLFile(file) {
   readFile(file, { encoding: "utf8" }, (err, data) => {
     if (err) throw err;
