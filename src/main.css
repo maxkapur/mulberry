@@ -129,7 +129,7 @@ details:not([open]):active {
   justify-content: center;
 }
 
-.school-input-table {
+.college-input-table {
   border-spacing: 0;
   text-align: left;
 
@@ -139,19 +139,19 @@ details:not([open]):active {
   align-items: center;
 }
 
-.school-input-table thead,
-.school-input-table tbody,
-.school-input-table tr,
-.school-input-table th,
-.school-input-table td {
+.college-input-table thead,
+.college-input-table tbody,
+.college-input-table tr,
+.college-input-table th,
+.college-input-table td {
   display: contents;
 }
 
-.school-input-table thead {
+.college-input-table thead {
   font-weight: bold;
 }
 
-.school-input-table .double label {
+.college-input-table .double label {
   grid-column: span 2;
 }
 
