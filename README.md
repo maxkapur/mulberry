@@ -1,4 +1,4 @@
-![The Mulberry logo: a magenta berry and a green leaf](resources/logo-big.png)
+![The Mulberry logo: a magenta berry and a green leaf](src/resources/logo-big.png)
 
 # Mulberry
 
