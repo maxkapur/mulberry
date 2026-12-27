@@ -145,21 +145,17 @@ class CollegeInput {
   fInput: HTMLInputElement;
   tInput: HTMLInputElement;
 
-  constructor() {
+  constructor(initialName: string, initialF: bigint, initialT: bigint) {
     this.tableRow = document.createElement("tr");
-    collegeInputTable.appendChild(this.tableRow);
 
-    let name = randomCollegeName();
-    let f = Math.ceil(100 * Math.sqrt(Math.random()));
-    let t = 3 * f + Math.ceil(200 * Math.random());
-
-    const { nameInputCell, nameInput } = CollegeInput.makeNameInputCell(name);
+    const { nameInputCell, nameInput } =
+      CollegeInput.makeNameInputCell(initialName);
     this.tableRow.appendChild(nameInputCell);
     this.nameInput = nameInput;
-    const { fInputCell, fInput } = CollegeInput.makeFInputCell(f);
+    const { fInputCell, fInput } = CollegeInput.makeFInputCell(initialF);
     this.tableRow.appendChild(fInputCell);
     this.fInput = fInput;
-    const { tInputCell, tInput } = CollegeInput.makeTInputCell(t);
+    const { tInputCell, tInput } = CollegeInput.makeTInputCell(initialT);
     this.tableRow.appendChild(tInputCell);
     this.tInput = tInput;
   }
@@ -176,7 +172,7 @@ class CollegeInput {
   }
 
   // Admit probability entry
-  static makeFInputCell(initialF: number) {
+  static makeFInputCell(initialF: bigint) {
     let fInputCell = document.createElement("td");
 
     let fInput = document.createElement("input");
@@ -199,7 +195,7 @@ class CollegeInput {
   }
 
   // Utility entry
-  static makeTInputCell(initialT: number) {
+  static makeTInputCell(initialT: bigint) {
     let tInputCell = document.createElement("td");
     let tInput = document.createElement("input");
     tInput.setAttribute("type", "range");
@@ -231,82 +227,110 @@ class CollegeInput {
   }
 }
 
-// To do: input manager class
+class CollegeInputManager {
+  collegeInputs: CollegeInput[];
+  collegeInputTable: HTMLTableElement;
+  addCollegeButton: HTMLButtonElement;
+  removeCollegeButton: HTMLButtonElement;
+  calculateButton: HTMLButtonElement;
 
-const collegeInputTable = <HTMLElement>(
-  document.getElementById("school-input-table-body")
-);
+  constructor() {
+    this.collegeInputs = [];
 
-const collegeInputs: CollegeInput[] = [];
+    this.collegeInputTable = <HTMLTableElement>(
+      document.getElementById("school-input-table-body")
+    );
 
-// When the user clicks the add college button
-function addCollegeEntry() {
-  const collegeInput = new CollegeInput();
-  collegeInputs.push(collegeInput);
-  (<HTMLInputElement>document.getElementById("remove-school-button")).disabled =
-    false;
-  (<HTMLInputElement>document.getElementById("calculate-button")).disabled =
-    false;
-}
-
-// When the user clicks the remove college button
-function removeCollegeEntry() {
-  if (collegeInputs.length > 0) {
-    collegeInputs.pop()?.destroy();
-  }
-
-  if (collegeInputs.length == 0) {
-    (<HTMLInputElement>(
-      document.getElementById("remove-school-button")
-    )).disabled = true;
-    (<HTMLInputElement>document.getElementById("calculate-button")).disabled =
-      true;
-  }
-}
-
-// When the user clicks the calculate button:
-// Pass the input colleges to the solver and output results in results area
-function calculate() {
-  let resultsHeaderRow = <HTMLElement>(
-    document.getElementById("results-header-row")
-  );
-  let resultsList = <HTMLElement>document.getElementById("results-list");
-  resultsList.innerText = "";
-  resultsList.appendChild(resultsHeaderRow);
-
-  const colleges = collegeInputs.map((collegeInput) => collegeInput.college);
-  const result = computeApplicationOrder(colleges);
-
-  (<HTMLElement>(
-    document.getElementById("results-placeholder-text")
-  )).style.setProperty("display", "none");
-  (<HTMLElement>document.getElementById("results-wrapper")).style.setProperty(
-    "display",
-    "block",
-  );
-
-  for (let i = 0; i < collegeInputs.length; i++) {
-    let resultX = document.createElement("label");
-    resultX.setAttribute("name", "name-result");
-    resultX.innerText = result.names[i];
-
-    let resultV = document.createElement("label");
-    resultV.classList.add("numeric-label");
-    resultV.setAttribute("name", "v-result");
-    resultV.innerText = result.v[i].toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
+    this.addCollegeButton = <HTMLButtonElement>(
+      document.getElementById("add-school-button")
+    );
+    this.addCollegeButton.addEventListener("click", () => {
+      this.addCollegeInput();
     });
+    this.removeCollegeButton = <HTMLButtonElement>(
+      document.getElementById("remove-school-button")
+    );
+    this.removeCollegeButton.addEventListener("click", () => {
+      this.removeCollegeInput();
+    });
+    this.calculateButton = <HTMLButtonElement>(
+      document.getElementById("calculate-button")
+    );
+    this.calculateButton.addEventListener("click", () => {
+      this.calculate();
+    });
+  }
 
-    let resultRow = document.createElement("li");
-    let resultLabelsWrapper = document.createElement("div");
-    resultLabelsWrapper.appendChild(resultX);
-    resultLabelsWrapper.appendChild(resultV);
-    resultRow.appendChild(resultLabelsWrapper);
-    resultsList.appendChild(resultRow);
+  // When the user clicks the add college button: Add a new college row with
+  // random placeholders
+  addCollegeInput() {
+    let initialName = randomCollegeName();
+    let initialF = BigInt(Math.ceil(100 * Math.sqrt(Math.random())));
+    let initialT = 3n * initialF + BigInt(Math.ceil(200 * Math.random()));
+
+    const collegeInput = new CollegeInput(initialName, initialF, initialT);
+    this.collegeInputTable.appendChild(collegeInput.tableRow);
+    this.collegeInputs.push(collegeInput);
+    this.removeCollegeButton.disabled = false;
+    this.calculateButton.disabled = false;
+  }
+
+  // When the user clicks the remove college button: Delete the last college row
+  removeCollegeInput() {
+    if (this.collegeInputs.length > 0) {
+      this.collegeInputs.pop()?.destroy();
+    }
+
+    if (this.collegeInputs.length == 0) {
+      this.removeCollegeButton.disabled = true;
+      this.calculateButton.disabled = true;
+    }
+  }
+  // When the user clicks the calculate button: Pass the input colleges to the
+  // solver and output results in results area
+  calculate() {
+    let resultsHeaderRow = <HTMLElement>(
+      document.getElementById("results-header-row")
+    );
+    let resultsList = <HTMLElement>document.getElementById("results-list");
+    resultsList.innerText = "";
+    resultsList.appendChild(resultsHeaderRow);
+
+    const colleges = this.collegeInputs.map(
+      (collegeInput) => collegeInput.college,
+    );
+    const result = computeApplicationOrder(colleges);
+
+    (<HTMLElement>(
+      document.getElementById("results-placeholder-text")
+    )).style.setProperty("display", "none");
+    (<HTMLElement>document.getElementById("results-wrapper")).style.setProperty(
+      "display",
+      "block",
+    );
+
+    for (let i = 0; i < this.collegeInputs.length; i++) {
+      let resultX = document.createElement("label");
+      resultX.setAttribute("name", "name-result");
+      resultX.innerText = result.names[i];
+
+      let resultV = document.createElement("label");
+      resultV.classList.add("numeric-label");
+      resultV.setAttribute("name", "v-result");
+      resultV.innerText = result.v[i].toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+
+      let resultRow = document.createElement("li");
+      let resultLabelsWrapper = document.createElement("div");
+      resultLabelsWrapper.appendChild(resultX);
+      resultLabelsWrapper.appendChild(resultV);
+      resultRow.appendChild(resultLabelsWrapper);
+      resultsList.appendChild(resultRow);
+    }
   }
 }
-
 const RETAIL_OUTLETS =
   "at 7/11,at Best Buy,at Radioshack,at Target,at Subway,at Chipotle,on Steam,on Craigslist,at Home Depot,in the greeting cards aisle".split(
     ",",
@@ -322,9 +346,11 @@ function populateRetailOutlet() {
 
 // Runs on page load
 function initialize() {
+  const collegeInputManager = new CollegeInputManager();
+
   // Populate the input area with some random colleges
   for (let _ = 0; _ < 5; _++) {
-    addCollegeEntry();
+    collegeInputManager.addCollegeInput();
   }
 
   populateRetailOutlet();
@@ -333,9 +359,6 @@ function initialize() {
 // TODO: Attach these event handlers dynamically
 const mulberry = {
   initialize,
-  addCollegeEntry,
-  removeCollegeEntry,
-  calculate,
 };
 
 (window as any).mulberry = mulberry;
