@@ -16,6 +16,13 @@ class College {
     this.t = t;
   }
 
+  // Constructor that checks variable ranges
+  static safeNew(name: string, f: number, t: number) {
+    console.assert(0 < f && f <= 1, `f = ${f} not in (0, 1]`);
+    console.assert(t >= 0, `t = ${t} < 0`);
+    return new College(name, f, t);
+  }
+
   get ft() {
     return this.f * this.t;
   }
@@ -24,22 +31,15 @@ class College {
   // c. Returns a college.
   discount(c: College) {
     if (this.t < c.t) {
-      return newCollegeWithChecks(this.name, this.f, this.t * (1 - c.f));
+      return new College(this.name, this.f, this.t * (1 - c.f));
     } else {
-      return newCollegeWithChecks(this.name, this.f, this.t - c.ft);
+      return new College(this.name, this.f, this.t - c.ft);
     }
   }
 }
 
 // Used internally as a null comparison in sort algorithm
 const DUMMY_COLLEGE = new College("Dummy", 0.0, -1.0);
-
-// Safe college constructor that checks variable bounds
-function newCollegeWithChecks(name: string, f: number, t: number) {
-  console.assert(0 < f && f <= 1, `f = ${f} not in (0, 1]`);
-  console.assert(t >= 0, `t = ${t} < 0`);
-  return new College(name, f, t);
-}
 
 // For generating random colleges
 const ADJECTIVES = [
@@ -249,7 +249,7 @@ class CollegeInput {
     const name = this.nameInput.value;
     const f = parseFloat(this.fInput.value) / 100;
     const t = parseFloat(this.tInput.value);
-    return newCollegeWithChecks(name, f, t);
+    return College.safeNew(name, f, t);
   }
 
   destroy() {
