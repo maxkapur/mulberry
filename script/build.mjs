@@ -1,10 +1,21 @@
-import { cpSync, rmSync, glob, readFile, writeFile } from "node:fs";
+import {
+  cpSync,
+  rmSync,
+  glob,
+  readFile,
+  writeFile,
+  copyFileSync,
+} from "node:fs";
 
 import renderMathInElement from "katex/contrib/auto-render";
 import { JSDOM } from "jsdom";
 
 // Copy source files
 cpSync("src", "dist", { recursive: true });
+
+// Copy KaTeX files
+cpSync("node_modules/katex/dist/fonts", "dist/fonts", { recursive: true });
+copyFileSync("node_modules/katex/dist/katex.min.css", "dist/katex.min.css");
 
 // Delete redundant typescript sources
 glob("dist/**/*.ts", (err, matches) => {
