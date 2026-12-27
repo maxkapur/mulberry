@@ -2,5 +2,10 @@
   "dependencies": {
     "prettier": "^3.10.3",
     "typescript": "^7.1.2"
+  },
+  "scripts": {
+    "build": "tsc && node script/build.mjs",
+    "check": "prettier . --check",
+    "format": "prettier . --write"
   }
 }
