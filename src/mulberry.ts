@@ -64,15 +64,15 @@ class ApplicationSequence {
 
     let bestC = colleges[bestIdx];
 
-    const sequence = new ApplicationSequence([bestC.name], [bestC.ft]);
+    const sequence = new ApplicationSequence([], []);
 
-    for (let j = 0; j < m - 1; j++) {
+    for (let j = 0; j < m; j++) {
       console.log(colleges);
 
-      if (j > 0) {
-        sequence.names.push(bestC.name);
-        sequence.v.push(sequence.v[j - 1] + bestC.ft);
-      }
+      sequence.names.push(bestC.name);
+      const previousV = j > 0 ? sequence.v[j - 1] : 0.0;
+      sequence.v.push(previousV + bestC.ft);
+      if (j == m - 1) break;
 
       let newBestIdx = -1;
       let newBestC = ApplicationSequence.dummyCollege;
@@ -98,9 +98,6 @@ class ApplicationSequence {
 
       colleges.pop();
     }
-
-    sequence.names.push(bestC.name);
-    sequence.v.push(sequence.v[m - 2] + bestC.ft);
 
     sequence.check();
 
@@ -258,9 +255,7 @@ class CollegeInputManager {
 
   // When the user clicks the remove college button: Delete the last college row
   removeCollegeInput() {
-    if (this.collegeInputs.length > 0) {
-      this.collegeInputs.pop()?.destroy();
-    }
+    this.collegeInputs.pop()?.destroy();
 
     if (this.collegeInputs.length == 0) {
       this.removeCollegeButton.disabled = true;
