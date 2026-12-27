@@ -155,15 +155,19 @@ function makeNameInputCell(j: bigint, name: string) {
 function makeFInputCell(j: bigint, f: number) {
   let fInputCell = document.createElement("td");
   fInputCell.setAttribute("id", `f-input-wrapper-${j}`);
+
   let fInput = document.createElement("input");
   fInput.setAttribute("type", "range");
   fInput.setAttribute("min", "1");
   fInput.setAttribute("max", "100");
   fInput.setAttribute("step", "1");
   fInput.setAttribute("value", String(f));
-  fInput.addEventListener("input", () => updateFLabel(j));
+  fInput.addEventListener("input", () => {
+    fInputLabel.innerText = `${fInput.value}%`;
+  });
   fInput.setAttribute("name", "f-input");
   fInputCell.appendChild(fInput);
+
   let fInputLabel = document.createElement("label");
   fInputLabel.classList.add("numeric-label");
   fInputLabel.innerText = `${f}%`;
@@ -181,7 +185,9 @@ function makeTInputCell(j: bigint, t: number): HTMLElement {
   tInput.setAttribute("max", "500");
   tInput.setAttribute("step", "1");
   tInput.setAttribute("value", String(t));
-  tInput.addEventListener("input", () => updateTLabel(j));
+  tInput.addEventListener("input", () => {
+    tInputLabel.innerText = `${tInput.value}`;
+  });
   tInput.setAttribute("name", "t-input");
   tInputCell.appendChild(tInput);
   let tInputLabel = document.createElement("label");
@@ -189,30 +195,6 @@ function makeTInputCell(j: bigint, t: number): HTMLElement {
   tInputLabel.innerText = `${t}`;
   tInputCell.appendChild(tInputLabel);
   return tInputCell;
-}
-
-// Called on input
-function updateFLabel(j: bigint) {
-  let newValue = (<HTMLInputElement>(
-    (<HTMLElement>document.getElementById(`f-input-wrapper-${j}`))
-      .firstElementChild
-  )).value;
-  (<HTMLElement>(
-    (<HTMLElement>document.getElementById(`f-input-wrapper-${j}`))
-      .lastElementChild
-  )).innerText = `${newValue}%`;
-}
-
-// Called on input
-function updateTLabel(j: bigint) {
-  let newValue = (<HTMLInputElement>(
-    (<HTMLElement>document.getElementById(`t-input-wrapper-${j}`))
-      .firstElementChild
-  )).value;
-  (<HTMLElement>(
-    (<HTMLElement>document.getElementById(`t-input-wrapper-${j}`))
-      .lastElementChild
-  )).innerText = `${newValue}`;
 }
 
 // Generate a new college entry row, with HTML element identifier j
