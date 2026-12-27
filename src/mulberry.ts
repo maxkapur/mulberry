@@ -1,5 +1,3 @@
-export {};
-
 function isSortedAsc(arr: number[]) {
   return arr.every((v, i, a) => !i || a[i - 1] <= v);
 }
@@ -404,9 +402,4 @@ function initialize() {
     RandomPhraseGenerator.randomRetailOutlet();
 }
 
-// TODO: Attach these event handlers dynamically
-const mulberry = {
-  initialize,
-};
-
-(window as any).mulberry = mulberry;
+initialize();
