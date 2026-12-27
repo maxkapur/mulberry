@@ -1,6 +1,6 @@
 export {};
 
-function isSortedAsc(arr) {
+function isSortedAsc(arr: number[]) {
   return arr.every((v, i, a) => !i || a[i - 1] <= v);
 }
 
@@ -10,7 +10,7 @@ class College {
   f: number;
   t: number;
 
-  constructor(name, f, t) {
+  constructor(name: string, f: number, t: number) {
     this.name = name;
     this.f = f;
     this.t = t;
@@ -22,7 +22,7 @@ class College {
 
   // Update t to reflect the marginal utility relative to a portfolio containing c.
   // Returns a college.
-  discount(c) {
+  discount(c: College) {
     if (this.t < c.t) {
       return newCollegeWithChecks(this.name, this.f, this.t * (1 - c.f));
     } else {
@@ -35,7 +35,7 @@ class College {
 const DUMMY_COLLEGE = new College("Dummy", 0.0, -1.0);
 
 // Safe college constructor that checks variable bounds
-function newCollegeWithChecks(name, f, t) {
+function newCollegeWithChecks(name: string, f: number, t: number) {
   console.assert(0 < f && f <= 1, `f = ${f} not in (0, 1]`);
   console.assert(t >= 0, `t = ${t} < 0`);
   return new College(name, f, t);
@@ -63,7 +63,7 @@ class applicationOrder {
   names: string[];
   v: number[];
 
-  constructor(names, v) {
+  constructor(names: string[], v: number[]) {
     this.names = names; // Sorted college names
     this.v = v; // Corresponding valuations
   }
@@ -82,7 +82,7 @@ class applicationOrder {
 
 // Compute the application order, given an array of colleges
 // Modifies colleges in place, so cannot be used repetitively
-function computeApplicationOrder(colleges) {
+function computeApplicationOrder(colleges: College[]) {
   let m = colleges.length;
 
   let bestIdx = 0;
@@ -95,10 +95,7 @@ function computeApplicationOrder(colleges) {
 
   let bestC = colleges[bestIdx];
 
-  const result = new applicationOrder(
-    [bestC.name], // names
-    [bestC.ft], // v
-  );
+  const result = new applicationOrder([bestC.name], [bestC.ft]);
 
   for (let j = 0; j < m - 1; j++) {
     console.log(colleges);
@@ -143,7 +140,7 @@ function computeApplicationOrder(colleges) {
 
 // Building blocks for a college input row:
 // Name entry
-function makeNameInputCell(j, name) {
+function makeNameInputCell(j: bigint, name: string) {
   let nameInputCell = document.createElement("td");
   nameInputCell.setAttribute("id", `name-input-wrapper-${j}`);
   let nameInput = document.createElement("input");
@@ -155,7 +152,7 @@ function makeNameInputCell(j, name) {
 }
 
 // Admit probability entry
-function makeFInputCell(j, f) {
+function makeFInputCell(j: bigint, f: number) {
   let fInputCell = document.createElement("td");
   fInputCell.setAttribute("id", `f-input-wrapper-${j}`);
   let fInput = document.createElement("input");
@@ -163,8 +160,8 @@ function makeFInputCell(j, f) {
   fInput.setAttribute("min", "1");
   fInput.setAttribute("max", "100");
   fInput.setAttribute("step", "1");
-  fInput.setAttribute("value", f);
-  fInput.setAttribute("oninput", `updateFLabel(${j})`);
+  fInput.setAttribute("value", String(f));
+  fInput.addEventListener("input", () => updateFLabel(j));
   fInput.setAttribute("name", "f-input");
   fInputCell.appendChild(fInput);
   let fInputLabel = document.createElement("label");
@@ -175,7 +172,7 @@ function makeFInputCell(j, f) {
 }
 
 // Utility entry
-function makeTInputCell(j, t) {
+function makeTInputCell(j: bigint, t: number): HTMLElement {
   let tInputCell = document.createElement("td");
   tInputCell.setAttribute("id", `t-input-wrapper-${j}`);
   let tInput = document.createElement("input");
@@ -183,8 +180,8 @@ function makeTInputCell(j, t) {
   tInput.setAttribute("min", "1");
   tInput.setAttribute("max", "500");
   tInput.setAttribute("step", "1");
-  tInput.setAttribute("value", t);
-  tInput.setAttribute("oninput", `updateTLabel(${j})`);
+  tInput.setAttribute("value", String(t));
+  tInput.addEventListener("input", () => updateTLabel(j));
   tInput.setAttribute("name", "t-input");
   tInputCell.appendChild(tInput);
   let tInputLabel = document.createElement("label");
@@ -195,28 +192,32 @@ function makeTInputCell(j, t) {
 }
 
 // Called on input
-function updateFLabel(j) {
+function updateFLabel(j: bigint) {
   let newValue = (<HTMLInputElement>(
-    document.getElementById(`f-input-wrapper-${j}`).firstElementChild
+    (<HTMLElement>document.getElementById(`f-input-wrapper-${j}`))
+      .firstElementChild
   )).value;
   (<HTMLElement>(
-    document.getElementById(`f-input-wrapper-${j}`).lastElementChild
+    (<HTMLElement>document.getElementById(`f-input-wrapper-${j}`))
+      .lastElementChild
   )).innerText = `${newValue}%`;
 }
 
 // Called on input
-function updateTLabel(j) {
+function updateTLabel(j: bigint) {
   let newValue = (<HTMLInputElement>(
-    document.getElementById(`t-input-wrapper-${j}`).firstElementChild
+    (<HTMLElement>document.getElementById(`t-input-wrapper-${j}`))
+      .firstElementChild
   )).value;
   (<HTMLElement>(
-    document.getElementById(`t-input-wrapper-${j}`).lastElementChild
+    (<HTMLElement>document.getElementById(`t-input-wrapper-${j}`))
+      .lastElementChild
   )).innerText = `${newValue}`;
 }
 
 // Generate a new college entry row, with HTML element identifier j
 // for later selection
-function newCollegeEntryWithIdx(j) {
+function newCollegeEntryWithIdx(j: bigint): HTMLElement {
   let newCollegeEntry = document.createElement("tr");
 
   let name = randomCollegeName();
@@ -231,17 +232,17 @@ function newCollegeEntryWithIdx(j) {
 }
 
 // Total number of colleges the user has entered (including deletions)
-let collegeCounter = 0;
+let collegeCounter = 0n;
 // Set of college indices that haven't been deleted
-let collegeIdxs = [];
+let collegeIdxs: bigint[] = [];
 
 // When the user clicks the add college button
 function addCollegeEntry() {
   let j = collegeCounter;
   collegeIdxs.push(j);
-  document
-    .getElementById("school-input-table-body")
-    .appendChild(newCollegeEntryWithIdx(j));
+  (<HTMLElement>document.getElementById("school-input-table-body")).appendChild(
+    newCollegeEntryWithIdx(j),
+  );
   collegeCounter++;
   (<HTMLInputElement>document.getElementById("remove-school-button")).disabled =
     false;
@@ -252,11 +253,14 @@ function addCollegeEntry() {
 // When the user clicks the remove college button
 function removeCollegeEntry() {
   if (collegeIdxs.length > 0) {
-    let lastEntry = document.getElementById(
-      "school-input-table-body",
-    ).lastElementChild;
+    let lastEntry = <HTMLElement>(
+      (<HTMLElement>document.getElementById("school-input-table-body"))
+        .lastElementChild
+    );
     collegeIdxs.pop();
-    document.getElementById("school-input-table-body").removeChild(lastEntry);
+    (<HTMLElement>(
+      document.getElementById("school-input-table-body")
+    )).removeChild(lastEntry);
   }
 
   if (collegeIdxs.length == 0) {
@@ -269,19 +273,22 @@ function removeCollegeEntry() {
 }
 
 // Read the data input for college j from fields into College object
-function newCollegeFromJ(j, _) {
+function newCollegeFromJ(j: bigint) {
   let name = (<HTMLInputElement>(
-    document.getElementById(`name-input-wrapper-${j}`).firstElementChild
+    (<HTMLElement>document.getElementById(`name-input-wrapper-${j}`))
+      .firstElementChild
   )).value;
   let f =
     parseFloat(
       (<HTMLInputElement>(
-        document.getElementById(`f-input-wrapper-${j}`).firstElementChild
+        (<HTMLElement>document.getElementById(`f-input-wrapper-${j}`))
+          .firstElementChild
       )).value,
     ) / 100;
   let t = parseFloat(
     (<HTMLInputElement>(
-      document.getElementById(`t-input-wrapper-${j}`).firstElementChild
+      (<HTMLElement>document.getElementById(`t-input-wrapper-${j}`))
+        .firstElementChild
     )).value,
   );
   return newCollegeWithChecks(name, f, t);
@@ -290,20 +297,23 @@ function newCollegeFromJ(j, _) {
 // When the user clicks the calculate button:
 // Pass the input colleges to the solver and output results in results area
 function calculate() {
-  let resultsHeaderRow = document.getElementById("results-header-row");
-  let resultsList = document.getElementById("results-list");
+  let resultsHeaderRow = <HTMLElement>(
+    document.getElementById("results-header-row")
+  );
+  let resultsList = <HTMLElement>document.getElementById("results-list");
   resultsList.innerText = "";
   resultsList.appendChild(resultsHeaderRow);
 
   const colleges = collegeIdxs.map(newCollegeFromJ);
   const result = computeApplicationOrder(colleges);
 
-  document
-    .getElementById("results-placeholder-text")
-    .style.setProperty("display", "none");
-  document
-    .getElementById("results-wrapper")
-    .style.setProperty("display", "block");
+  (<HTMLElement>(
+    document.getElementById("results-placeholder-text")
+  )).style.setProperty("display", "none");
+  (<HTMLElement>document.getElementById("results-wrapper")).style.setProperty(
+    "display",
+    "block",
+  );
 
   for (let i = 0; i < collegeIdxs.length; i++) {
     let resultX = document.createElement("label");
@@ -336,7 +346,8 @@ const RETAIL_OUTLETS =
 function populateRetailOutlet() {
   let retailOutlet =
     RETAIL_OUTLETS[Math.floor(Math.random() * RETAIL_OUTLETS.length)];
-  document.getElementById("retail-outlet").innerText = retailOutlet;
+  (<HTMLElement>document.getElementById("retail-outlet")).innerText =
+    retailOutlet;
 }
 
 // Runs on page load
