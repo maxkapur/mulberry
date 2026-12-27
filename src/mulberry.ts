@@ -138,76 +138,7 @@ function computeApplicationOrder(colleges: College[]) {
   return result;
 }
 
-// Building blocks for a college input row:
-// Name entry
-function makeNameInputCell(name: string) {
-  let nameInputCell = document.createElement("td");
-  let nameInput = document.createElement("input");
-  nameInput.setAttribute("type", "string");
-  nameInput.setAttribute("value", name);
-  nameInput.setAttribute("name", "name-input");
-  nameInputCell.appendChild(nameInput);
-  return { nameInputCell, nameInput };
-}
-
-// Admit probability entry
-function makeFInputCell(f: number) {
-  let fInputCell = document.createElement("td");
-
-  let fInput = document.createElement("input");
-  fInput.setAttribute("type", "range");
-  fInput.setAttribute("min", "1");
-  fInput.setAttribute("max", "100");
-  fInput.setAttribute("step", "1");
-  fInput.setAttribute("value", String(f));
-  fInput.addEventListener("input", () => {
-    fInputLabel.innerText = `${fInput.value}%`;
-  });
-  fInput.setAttribute("name", "f-input");
-  fInputCell.appendChild(fInput);
-
-  let fInputLabel = document.createElement("label");
-  fInputLabel.classList.add("numeric-label");
-  fInputLabel.innerText = `${f}%`;
-  fInputCell.appendChild(fInputLabel);
-  return { fInputCell, fInput };
-}
-
-// Utility entry
-function makeTInputCell(t: number) {
-  let tInputCell = document.createElement("td");
-  let tInput = document.createElement("input");
-  tInput.setAttribute("type", "range");
-  tInput.setAttribute("min", "1");
-  tInput.setAttribute("max", "500");
-  tInput.setAttribute("step", "1");
-  tInput.setAttribute("value", String(t));
-  tInput.addEventListener("input", () => {
-    tInputLabel.innerText = `${tInput.value}`;
-  });
-  tInput.setAttribute("name", "t-input");
-  tInputCell.appendChild(tInput);
-  let tInputLabel = document.createElement("label");
-  tInputLabel.classList.add("numeric-label");
-  tInputLabel.innerText = `${t}`;
-  tInputCell.appendChild(tInputLabel);
-  return { tInputCell, tInput };
-}
-
-// Generate a new college entry row, with HTML element identifier j
-// for later selection
-
-// Total number of colleges the user has entered (including deletions)
-let collegeCounter = 0n;
-// Set of college indices that haven't been deleted
-// let collegeIdxs: bigint[] = [];
-
-const collegeInputTable = <HTMLElement>(
-  document.getElementById("school-input-table-body")
-);
-
-const collegeInputs: CollegeInput[] = [];
-
+// One instance = one row in the college input table
 class CollegeInput {
   tableRow: HTMLTableRowElement;
   nameInput: HTMLInputElement;
@@ -222,15 +153,70 @@ class CollegeInput {
     let f = Math.ceil(100 * Math.sqrt(Math.random()));
     let t = 3 * f + Math.ceil(200 * Math.random());
 
-    const { nameInputCell, nameInput } = makeNameInputCell(name);
+    const { nameInputCell, nameInput } = CollegeInput.makeNameInputCell(name);
     this.tableRow.appendChild(nameInputCell);
     this.nameInput = nameInput;
-    const { fInputCell, fInput } = makeFInputCell(f);
+    const { fInputCell, fInput } = CollegeInput.makeFInputCell(f);
     this.tableRow.appendChild(fInputCell);
     this.fInput = fInput;
-    const { tInputCell, tInput } = makeTInputCell(t);
+    const { tInputCell, tInput } = CollegeInput.makeTInputCell(t);
     this.tableRow.appendChild(tInputCell);
     this.tInput = tInput;
+  }
+
+  // Name entry
+  static makeNameInputCell(initialName: string) {
+    let nameInputCell = document.createElement("td");
+    let nameInput = document.createElement("input");
+    nameInput.setAttribute("type", "string");
+    nameInput.setAttribute("value", initialName);
+    nameInput.setAttribute("name", "name-input");
+    nameInputCell.appendChild(nameInput);
+    return { nameInputCell, nameInput };
+  }
+
+  // Admit probability entry
+  static makeFInputCell(initialF: number) {
+    let fInputCell = document.createElement("td");
+
+    let fInput = document.createElement("input");
+    fInput.setAttribute("type", "range");
+    fInput.setAttribute("min", "1");
+    fInput.setAttribute("max", "100");
+    fInput.setAttribute("step", "1");
+    fInput.setAttribute("value", String(initialF));
+    fInput.addEventListener("input", () => {
+      fInputLabel.innerText = `${fInput.value}%`;
+    });
+    fInput.setAttribute("name", "f-input");
+    fInputCell.appendChild(fInput);
+
+    let fInputLabel = document.createElement("label");
+    fInputLabel.classList.add("numeric-label");
+    fInputLabel.innerText = `${initialF}%`;
+    fInputCell.appendChild(fInputLabel);
+    return { fInputCell, fInput };
+  }
+
+  // Utility entry
+  static makeTInputCell(initialT: number) {
+    let tInputCell = document.createElement("td");
+    let tInput = document.createElement("input");
+    tInput.setAttribute("type", "range");
+    tInput.setAttribute("min", "1");
+    tInput.setAttribute("max", "500");
+    tInput.setAttribute("step", "1");
+    tInput.setAttribute("value", String(initialT));
+    tInput.addEventListener("input", () => {
+      tInputLabel.innerText = `${tInput.value}`;
+    });
+    tInput.setAttribute("name", "t-input");
+    tInputCell.appendChild(tInput);
+    let tInputLabel = document.createElement("label");
+    tInputLabel.classList.add("numeric-label");
+    tInputLabel.innerText = `${initialT}`;
+    tInputCell.appendChild(tInputLabel);
+    return { tInputCell, tInput };
   }
 
   get college() {
@@ -244,6 +230,14 @@ class CollegeInput {
     this.tableRow.remove();
   }
 }
+
+// To do: input manager class
+
+const collegeInputTable = <HTMLElement>(
+  document.getElementById("school-input-table-body")
+);
+
+const collegeInputs: CollegeInput[] = [];
 
 // When the user clicks the add college button
 function addCollegeEntry() {
