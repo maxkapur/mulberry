@@ -1,7 +1,7 @@
 {
   "dependencies": {
     "jsdom": "^31.3.0",
-    "katex": "^0.19.4",
+    "katex": "^0.19.5",
     "prettier": "^3.10.3",
     "typescript": "^7.1.2"
   },
